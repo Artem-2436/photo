@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 VisionScan — Vinget</title>
+<style>
+:root{
+  --bg:#05060f;
+  --glass:rgba(255,255,255,.07);
+  --glass-strong:rgba(255,255,255,.12);
+  --stroke:rgba(255,255,255,.18);
+  --stroke-hi:rgba(255,255,255,.45);
+  --text:#eef1ff;
+  --muted:rgba(225,230,255,.62);
+  --acc1:#7c8cff;
+  --acc2:#c27bff;
+  --acc3:#4de3ff;
+  --ok:#5dffb0;
+  --err:#ff6b8a;
+  --r:26px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden}
+
+/* ---------- COSMOS BACKGROUND ---------- */
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-3;display:block}
+.nebula{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.nebula i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 26s ease-in-out infinite alternate}
+.nebula i:nth-child(1){width:60vmax;height:60vmax;left:-20vmax;top:-18vmax;background:radial-gradient(circle,#3a2cff,transparent 65%)}
+.nebula i:nth-child(2){width:55vmax;height:55vmax;right:-22vmax;top:18vh;background:radial-gradient(circle,#b01cff,transparent 65%);animation-duration:32s}
+.nebula i:nth-child(3){width:50vmax;height:50vmax;left:-10vmax;bottom:-22vmax;background:radial-gradient(circle,#00a9ff,transparent 65%);animation-duration:38s}
+@keyframes drift{to{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
+
+/* ---------- LAYOUT ---------- */
+.wrap{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom))}
+
+header{text-align:center;padding:18px 6px 8px}
+.logo{font-size:clamp(22px,7.2vw,38px);font-weight:700;letter-spacing:.02em;line-height:1.15;
+  background:linear-gradient(120deg,#fff 0%,#aab6ff 35%,#e0a8ff 65%,#7ff0ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 40px rgba(140,130,255,.35);word-break:break-word}
+.logo b{display:block;font-size:.58em;font-weight:600;letter-spacing:.32em;text-transform:uppercase;margin-top:6px;
+  background:linear-gradient(90deg,var(--acc3),var(--acc1),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:10px auto 0;color:var(--muted);font-size:14px;line-height:1.45;max-width:440px}
+.badge{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 12px;border-radius:99px;font-size:12px;
+  color:var(--muted);background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+
+/* ---------- GLASS ---------- */
+.glass{position:relative;border-radius:var(--r);padding:16px;margin-top:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04));
+  border:1px solid var(--stroke);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 var(--stroke-hi),inset 0 -1px 0 rgba(255,255,255,.06);
+  overflow:hidden}
+.glass::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(120% 70% at 15% -10%,rgba(255,255,255,.22),transparent 55%)}
+.glass>*{position:relative}
+.glass h2{margin:0 0 12px;font-size:15px;font-weight:600;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.glass h2 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:auto}
+
+.btn{appearance:none;border:1px solid var(--stroke);color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  border-radius:20px;padding:15px 16px;min-height:54px;width:100%;text-align:center;line-height:1.25;
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px rgba(0,0,0,.3);
+  transition:transform .15s ease,box-shadow .2s ease,background .2s ease,opacity .2s}
+.btn:hover{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.08))}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.primary{border-color:rgba(160,170,255,.55);
+  background:linear-gradient(135deg,rgba(124,140,255,.75),rgba(194,123,255,.7));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 30px rgba(124,100,255,.45)}
+.btn.primary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 36px rgba(140,110,255,.6)}
+.btn.small{min-height:46px;padding:11px 12px;font-size:14px;border-radius:16px}
+.btn.on{border-color:var(--acc3);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 2px rgba(77,227,255,.25),0 8px 22px rgba(0,0,0,.3)}
+
+.grid2{display:grid;grid-template-columns:1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)}}
+
+/* ---------- DROPZONE ---------- */
+#drop{margin-top:12px;border:1.5px dashed rgba(255,255,255,.3);border-radius:20px;padding:16px 12px;text-align:center;
+  color:var(--muted);font-size:13px;line-height:1.5;transition:.2s;background:rgba(255,255,255,.03)}
+#drop kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:7px;border:1px solid var(--stroke);background:var(--glass);color:var(--text)}
+#drop.over,body.dragging #drop{border-color:var(--acc3);background:rgba(77,227,255,.1);color:var(--text);transform:scale(1.01)}
+
+/* ---------- PREVIEW ---------- */
+.hidden{display:none!important}
+.preview{border-radius:18px;overflow:hidden;background:#000 repeating-conic-gradient(#0b0d1c 0% 25%,#10132a 0% 50%) 50%/22px 22px;
+  border:1px solid var(--stroke);display:flex;justify-content:center;align-items:center;max-height:62vh}
+.preview canvas{max-width:100%;max-height:62vh;display:block;object-fit:contain}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tools .wide{grid-column:1/-1}
+
+/* ---------- LANG ---------- */
+.langs{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:520px){.langs{grid-template-columns:1.4fr 1fr 1fr}}
+.langs .btn{font-size:14px;font-weight:600}
+
+/* ---------- PROGRESS ---------- */
+.prog-track{height:22px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--stroke);overflow:hidden;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.5);position:relative;margin-top:14px}
+.prog-fill{height:100%;width:0%;border-radius:99px;transition:width .25s ease;
+  background:linear-gradient(90deg,var(--acc3),var(--acc1),var(--acc2));
+  box-shadow:0 0 18px rgba(124,140,255,.7),inset 0 1px 0 rgba(255,255,255,.55);position:relative}
+.prog-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);
+  background-size:200% 100%;animation:shine 1.4s linear infinite}
+@keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
+.prog-row{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;color:var(--muted)}
+.prog-row b{color:var(--text);font-variant-numeric:tabular-nums}
+
+/* ---------- RESULT ---------- */
+textarea{width:100%;min-height:210px;resize:vertical;border-radius:18px;padding:14px;font:inherit;font-size:15px;line-height:1.5;color:var(--text);
+  background:rgba(0,0,0,.32);border:1px solid var(--stroke);outline:none;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.4);transition:border-color .2s,box-shadow .2s}
+textarea:focus{border-color:var(--acc1);box-shadow:inset 0 2px 10px rgba(0,0,0,.4),0 0 0 3px rgba(124,140,255,.25)}
+textarea::placeholder{color:rgba(225,230,255,.35)}
+.count{margin:8px 2px 12px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.count b{color:var(--text);font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 2px 0}
+
+/* ---------- TOAST ---------- */
+#toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;
+  max-width:calc(100vw - 28px);padding:12px 18px;border-radius:99px;font-size:14px;text-align:center;z-index:50;
+  background:rgba(20,22,48,.7);border:1px solid var(--stroke-hi);color:var(--text);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+  box-shadow:0 12px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);transition:.3s ease}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{border-color:var(--err)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin:22px 0 4px;line-height:1.6}
+footer b{color:var(--text);font-weight:600}
+
+@media(max-width:380px){
+  .wrap{padding-left:10px;padding-right:10px}
+  .glass{padding:13px;border-radius:22px}
+  .btn{font-size:14px;padding:13px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"><i></i><i></i><i></i></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo">𝕏ℂ𝕆ℝ𝕋𝔼𝕏 VisionScan<b>by Vinget</b></div>
+    <p class="sub">Распознавание текста с фотографий прямо в браузере. Снимки не покидают ваше устройство.</p>
+    <span class="badge">OCR · Tesseract.js v5 · офлайн-обработка изображения</span>
+  </header>
+
+  <!-- 1. ЗАГРУЗКА -->
+  <section class="glass">
+    <h2>📥 Источник изображения</h2>
+    <div class="grid2">
+      <button class="btn primary" id="btnCam" type="button">📸 Сфотографировать камерой</button>
+      <button class="btn" id="btnFile" type="button">🖼️ Выбрать фото из галереи / файлов</button>
+    </div>
+    <input type="file" id="inCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="inFile" accept="image/*" hidden>
+    <div id="drop">Перетащите фото сюда или вставьте скриншот через <kbd>Ctrl</kbd> + <kbd>V</kbd></div>
+  </section>
+
+  <!-- ПРЕДПРОСМОТР -->
+  <section class="glass hidden" id="secPreview">
+    <h2>🔍 Предпросмотр <small id="imgInfo"></small></h2>
+    <div class="preview"><canvas id="cv"></canvas></div>
+    <div class="tools">
+      <button class="btn small" id="btnRotL" type="button">↺ Повернуть −90°</button>
+      <button class="btn small" id="btnRotR" type="button">↻ Повернуть +90°</button>
+      <button class="btn small wide" id="btnBW" type="button">◐ Контраст: чёрно-белый фильтр для мелкого текста</button>
+    </div>
+  </section>
+
+  <!-- 2. РАСПОЗНАВАНИЕ -->
+  <section class="glass hidden" id="secOcr">
+    <h2>🌐 Язык распознавания</h2>
+    <div class="langs" id="langs">
+      <button class="btn small on" type="button" data-lang="rus+eng">🇷🇺 + 🇬🇧 Русский + Английский</button>
+      <button class="btn small" type="button" data-lang="rus">🇷🇺 Русский</button>
+      <button class="btn small" type="button" data-lang="eng">🇬🇧 Английский</button>
+    </div>
+    <div style="height:12px"></div>
+    <button class="btn primary" id="btnScan" type="button">⚡ Распознать текст</button>
+
+    <div id="progBox" class="hidden">
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-row"><span id="progLabel">Подготовка…</span><b id="progPct">0%</b></div>
+    </div>
+  </section>
+
+  <!-- 3. РЕЗУЛЬТАТ -->
+  <section class="glass" id="secResult">
+    <h2>📝 Распознанный текст</h2>
+    <textarea id="out" placeholder="Здесь появится распознанный текст. Его можно редактировать вручную…" spellcheck="false"></textarea>
+    <div class="count"><span>Символов: <b id="cntChars">0</b></span><span>Слов: <b id="cntWords">0</b></span><span id="confInfo"></span></div>
+    <div class="grid2">
+      <button class="btn small" id="btnClean" type="button">✨ Очистить переносы и лишние пробелы</button>
+      <button class="btn small" id="btnCopy" type="button">📋 Скопировать текст</button>
+    </div>
+  </section>
+
+  <!-- ПЕРЕДАЧА В ЭКОСИСТЕМУ -->
+  <section class="glass">
+    <h2>🚀 Передать текст дальше</h2>
+    <div class="grid3">
+      <button class="btn small" type="button" data-go="../secure/">🔐 Зашифровать в TriVault</button>
+      <button class="btn small" type="button" data-go="../DropZone/">📡 Отправить в DropZone</button>
+      <button class="btn small" type="button" data-go="../sound/">🔊 Передать звуком в SoundDrop</button>
+    </div>
+    <p class="note">Текст кодируется в адрес как <code>#text=…</code> и подставляется выбранным модулем автоматически. Очень длинные тексты могут не поместиться в ссылку.</p>
+  </section>
+
+  <footer><b>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 VisionScan</b> · подразделение <b>Vinget</b><br>Всё распознавание выполняется локально в вашем браузере.</footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const cv = $('#cv'), ctx = cv.getContext('2d', {willReadFrequently:true});
+  const out = $('#out');
+
+  let srcImg = null, rotation = 0, bw = false, lang = 'rus+eng', busy = false;
+
+  /* ---------- TOAST ---------- */
+  let toastT;
+  function toast(msg, isErr){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.className = 'show' + (isErr ? ' err' : '');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.className = '', 2600);
+  }
+
+  /* ---------- STARS ---------- */
+  (function stars(){
+    const c = $('#stars'), g = c.getContext('2d');
+    let W, H, S = [];
+    function init(){
+      const d = Math.min(window.devicePixelRatio || 1, 2);
+      W = c.width = innerWidth * d; H = c.height = innerHeight * d;
+      const n = Math.round(W * H / 9000 / d);
+      S = Array.from({length:n}, () => ({
+        x:Math.random()*W, y:Math.random()*H,
+        r:(Math.random()*1.3+.3)*d, p:Math.random()*Math.PI*2, v:Math.random()*.02+.005,
+        h:Math.random() < .2 ? 200 : (Math.random() < .3 ? 280 : 0)
+      }));
+    }
+    function frame(){
+      g.clearRect(0,0,W,H);
+      for(const s of S){
+        s.p += s.v;
+        const a = .35 + .65 * Math.abs(Math.sin(s.p));
+        g.beginPath();
+        g.fillStyle = s.h ? `hsla(${s.h},100%,85%,${a})` : `rgba(255,255,255,${a})`;
+        g.arc(s.x, s.y, s.r, 0, 6.2832);
+        g.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    addEventListener('resize', init);
+    init(); frame();
+  })();
+
+  /* ---------- LOAD IMAGE ---------- */
+  function loadFile(file){
+    if(!file || !file.type || file.type.indexOf('image/') !== 0){
+      toast('Нужен файл изображения', true); return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      srcImg = img; rotation = 0; bw = false;
+      $('#btnBW').classList.remove('on');
+      $('#secPreview').classList.remove('hidden');
+      $('#secOcr').classList.remove('hidden');
+      render();
+      $('#imgInfo').textContent = img.naturalWidth + '×' + img.naturalHeight + ' px';
+      $('#secPreview').scrollIntoView({behavior:'smooth', block:'start'});
+      toast('Фото загружено');
+    };
+    img.onerror = () => { toast('Не удалось открыть изображение', true); URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  /* ---------- RENDER (rotate + filter) ---------- */
+  function render(){
+    if(!srcImg) return;
+    const MAX = 2400;
+    let w = srcImg.naturalWidth, h = srcImg.naturalHeight;
+    const k = Math.min(1, MAX / Math.max(w, h));
+    w = Math.round(w * k); h = Math.round(h * k);
+    const sideways = rotation % 180 !== 0;
+    cv.width = sideways ? h : w;
+    cv.height = sideways ? w : h;
+    ctx.save();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.translate(cv.width / 2, cv.height / 2);
+    ctx.rotate(rotation * Math.PI / 180);
+    ctx.drawImage(srcImg, -w / 2, -h / 2, w, h);
+    ctx.restore();
+    if(bw) applyBW();
+  }
+
+  function applyBW(){
+    const im = ctx.getImageData(0, 0, cv.width, cv.height), d = im.data;
+    const n = d.length / 4, gray = new Uint8Array(n), hist = new Uint32Array(256);
+    for(let i = 0, j = 0; i < n; i++, j += 4){
+      const v = (d[j] * .299 + d[j+1] * .587 + d[j+2] * .114) | 0;
+      gray[i] = v; hist[v]++;
+    }
+    // Otsu threshold
+    let sum = 0; for(let i = 0; i < 256; i++) sum += i * hist[i];
+    let sumB = 0, wB = 0, max = 0, t = 127;
+    for(let i = 0; i < 256; i++){
+      wB += hist[i]; if(!wB) continue;
+      const wF = n - wB; if(!wF) break;
+      sumB += i * hist[i];
+      const mB = sumB / wB, mF = (sum - sumB) / wF;
+      const v = wB * wF * (mB - mF) * (mB - mF);
+      if(v > max){ max = v; t = i; }
+    }
+    for(let i = 0, j = 0; i < n; i++, j += 4){
+      const v = gray[i] > t ? 255 : 0;
+      d[j] = d[j+1] = d[j+2] = v; d[j+3] = 255;
+    }
+    ctx.putImageData(im, 0, 0);
+  }
+
+  $('#btnRotL').onclick = () => { if(!srcImg) return; rotation = (rotation + 270) % 360; render(); };
+  $('#btnRotR').onclick = () => { if(!srcImg) return; rotation = (rotation + 90) % 360; render(); };
+  $('#btnBW').onclick = function(){
+    if(!srcImg) return;
+    bw = !bw; this.classList.toggle('on', bw); render();
+    toast(bw ? 'Чёрно-белый фильтр включён' : 'Фильтр выключен');
+  };
+
+  /* ---------- INPUTS ---------- */
+  $('#btnCam').onclick = () => $('#inCam').click();
+  $('#btnFile').onclick = () => $('#inFile').click();
+  ['#inCam', '#inFile'].forEach(id => {
+    $(id).addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+  });
+
+  // Paste
+  addEventListener('paste', e => {
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for(const it of items){
+      if(it.type.indexOf('image/') === 0){ e.preventDefault(); loadFile(it.getAsFile()); return; }
+    }
+  });
+
+  // Drag & Drop
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(ev => addEventListener(ev, e => {
+    e.preventDefault(); document.body.classList.add('dragging');
+  }));
+  ['dragleave', 'drop'].forEach(ev => addEventListener(ev, e => {
+    e.preventDefault();
+    if(ev === 'drop' || e.relatedTarget === null) document.body.classList.remove('dragging');
+  }));
+  addEventListener('drop', e => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) loadFile(f);
+  });
+  drop.addEventListener('click', () => $('#inFile').click());
+
+  /* ---------- LANGUAGE ---------- */
+  $('#langs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-lang]');
+    if(!b || busy) return;
+    lang = b.dataset.lang;
+    document.querySelectorAll('#langs .btn').forEach(x => x.classList.toggle('on', x === b));
+  });
+
+  /* ---------- OCR ---------- */
+  const STATUS = {
+    'loading tesseract core':'Загрузка ядра OCR…',
+    'initializing tesseract':'Запуск движка…',
+    'initialized tesseract':'Движок готов',
+    'loading language traineddata':'Загрузка языковых данных…',
+    'loaded language traineddata':'Язык загружен',
+    'initializing api':'Инициализация…',
+    'initialized api':'Инициализация завершена',
+    'recognizing text':'Распознавание текста…'
+  };
+  let pct = 0;
+  function setProg(p, label){
+    pct = Math.max(pct, Math.min(100, Math.round(p)));
+    $('#progFill').style.width = pct + '%';
+    $('#progPct').textContent = pct + '%';
+    if(label) $('#progLabel').textContent = label;
+  }
+
+  $('#btnScan').onclick = async function(){
+    if(!srcImg || busy) return;
+    if(typeof Tesseract === 'undefined'){
+      toast('Tesseract.js не загрузился. Проверьте интернет.', true); return;
+    }
+    busy = true; pct = 0;
+    const btn = this;
+    btn.disabled = true;
+    $('#progBox').classList.remove('hidden');
+    setProg(0, 'Подготовка…');
+    $('#confInfo').textContent = '';
+    let worker;
+    try{
+      const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      worker = await Tesseract.createWorker(lang, 1, {
+        logger: m => {
+          const label = STATUS[m.status] || m.status;
+          const p = typeof m.progress === 'number' ? m.progress : 0;
+          if(m.status === 'recognizing text') setProg(30 + p * 70, label);
+          else setProg(p * 30, label);
+        }
+      });
+      const res = await worker.recognize(blob);
+      const text = (res.data.text || '').trim();
+      out.value = text;
+      updateCount();
+      setProg(100, 'Готово');
+      if(res.data.confidence != null) $('#confInfo').textContent = 'Точность: ' + Math.round(res.data.confidence) + '%';
+      if(!text) toast('Текст не найден. Попробуйте контраст или поворот.', true);
+      else { toast('Текст распознан ✨'); $('#secResult').scrollIntoView({behavior:'smooth', block:'start'}); }
+    }catch(err){
+      console.error(err);
+      toast('Ошибка распознавания: ' + (err && err.message ? err.message : err), true);
+    }finally{
+      try{ if(worker) await worker.terminate(); }catch(_){}
+      busy = false; btn.disabled = false;
+      setTimeout(() => $('#progBox').classList.add('hidden'), 1500);
+    }
+  };
+
+  /* ---------- RESULT TOOLS ---------- */
+  function updateCount(){
+    const v = out.value;
+    $('#cntChars').textContent = v.length;
+    $('#cntWords').textContent = (v.trim().match(/\S+/g) || []).length;
+  }
+  out.addEventListener('input', updateCount);
+
+  $('#btnClean').onclick = () => {
+    let t = out.value.replace(/\r/g, '');
+    if(!t.trim()){ toast('Нечего очищать', true); return; }
+    t = t.replace(/(\S)-[ \t]*\n[ \t]*(\S)/g, '$1$2');           // склейка переносов слов
+    t = t.split(/\n{2,}/).map(p =>
+      p.replace(/[ \t]*\n[ \t]*/g, ' ').replace(/[ \t\u00a0]{2,}/g, ' ').trim()
+    ).filter(Boolean).join('\n\n');
+    out.value = t; updateCount();
+    toast('Текст очищен ✨');
+  };
+
+  $('#btnCopy').onclick = async () => {
+    const t = out.value;
+    if(!t){ toast('Нечего копировать', true); return; }
+    try{
+      await navigator.clipboard.writeText(t);
+    }catch(_){
+      out.select(); document.execCommand('copy'); out.setSelectionRange(0, 0);
+    }
+    toast('Текст скопирован 📋');
+  };
+
+  /* ---------- HANDOFF TO VINGET ECOSYSTEM ---------- */
+  document.querySelectorAll('[data-go]').forEach(b => {
+    b.addEventListener('click', () => {
+      const t = out.value.trim();
+      if(!t){ toast('Сначала распознайте или введите текст', true); return; }
+      const url = b.dataset.go + '#text=' + encodeURIComponent(t);
+      if(url.length > 32000) toast('Текст очень длинный — модуль может его не принять', true);
+      window.open(url, '_blank');
+    });
+  });
+
+  updateCount();
+})();
+</script>
+</body>
+</html>
